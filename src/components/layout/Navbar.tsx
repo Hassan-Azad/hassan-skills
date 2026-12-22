@@ -2,13 +2,15 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Code2 } from "lucide-react";
+import Link from "next/link";
 
 const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Services", href: "#services" },
-  { label: "Why Me", href: "#why-me" },
-  { label: "Contact", href: "#contact" },
+  { label: "About", href: "/#about" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Skills", href: "/#skills" },
+  { label: "Services", href: "/#services" },
+  { label: "Why Me", href: "/#why-me" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export default function Navbar() {
@@ -35,14 +37,14 @@ export default function Navbar() {
       >
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           {/* Logo */}
-          <a href="#" className="flex items-center gap-2.5 group">
+          <Link href="/" className="flex items-center gap-2.5 group">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center">
               <Code2 size={16} className="text-white" />
             </div>
             <span className="font-display font-bold text-white text-lg tracking-tight">
               Hassan<span className="text-cyan-400">.</span>
             </span>
-          </a>
+          </Link>
 
           {/* Desktop links */}
           <ul className="hidden md:flex items-center gap-1">
@@ -59,12 +61,12 @@ export default function Navbar() {
           </ul>
 
           {/* CTA */}
-          <a
-            href="#contact"
+          <Link
+            href="/#contact"
             className="hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-sm font-semibold hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-200 hover:-translate-y-0.5"
           >
             Hire Me
-          </a>
+          </Link>
 
           {/* Mobile menu toggle */}
           <button
@@ -98,13 +100,13 @@ export default function Navbar() {
                   {link.label}
                 </a>
               ))}
-              <a
-                href="#contact"
+              <Link
+                href="/#contact"
                 onClick={() => setMenuOpen(false)}
                 className="mt-2 px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold text-center"
               >
                 Hire Me
-              </a>
+              </Link>
             </div>
           </motion.div>
         )}
