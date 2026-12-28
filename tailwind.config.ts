@@ -1,54 +1,31 @@
 import type { Config } from "tailwindcss";
 
+// Colour carries meaning on this site:
+//   agent (cyan)  = an AI step       human (violet) = a person approves
+//   signal (blue) = actions/links    everything else stays neutral navy.
 const config: Config = {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
-  darkMode: "class",
+  content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
       fontFamily: {
-        display: ["'Syne'", "sans-serif"],
-        body: ["'DM Sans'", "sans-serif"],
-        mono: ["'JetBrains Mono'", "monospace"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        body: ["var(--font-body)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       colors: {
-        bg: {
-          DEFAULT: "#080c14",
-          card: "#0d1525",
-          elevated: "#111827",
-        },
-        accent: {
-          cyan: "#22d3ee",
-          blue: "#3b82f6",
-          violet: "#8b5cf6",
-        },
-        border: {
-          subtle: "rgba(255,255,255,0.06)",
-          DEFAULT: "rgba(255,255,255,0.10)",
-        },
+        ink: "#0A1020",
+        panel: "#10182B",
+        raised: "#16203A",
+        line: "#1E2942",
+        fg: "#E6EBF5",
+        mute: "#A3AEC4",
+        dim: "#6F7C96",
+        signal: { DEFAULT: "#4F8CFF", hover: "#6B9FFF" },
+        agent: "#34D3E8",
+        human: "#A08CF7",
       },
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "glow-cyan": "radial-gradient(ellipse at center, rgba(34,211,238,0.15) 0%, transparent 70%)",
-        "glow-blue": "radial-gradient(ellipse at center, rgba(59,130,246,0.12) 0%, transparent 70%)",
-      },
-      animation: {
-        "float": "float 6s ease-in-out infinite",
-        "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "shimmer": "shimmer 2s linear infinite",
-      },
-      keyframes: {
-        float: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-12px)" },
-        },
-        shimmer: {
-          "0%": { backgroundPosition: "-200% 0" },
-          "100%": { backgroundPosition: "200% 0" },
-        },
+      maxWidth: {
+        prose: "68ch",
       },
     },
   },
