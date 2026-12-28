@@ -19,7 +19,7 @@ Set these on the host (and in `.env.local` for local testing). Never commit them
 | Variable | Required | Purpose |
 |---|---|---|
 | `RESEND_API_KEY` | yes | Resend API key used by `/api/contact` |
-| `CONTACT_TO_EMAIL` | no | Comma-separated recipients. Defaults to the owner's inboxes |
+| `CONTACT_TO_EMAIL` | no | Comma-separated recipients. Defaults to the public contact address |
 | `CONTACT_FROM_EMAIL` | no | Sender on a Resend-verified domain, e.g. `hhive <hello@hhive.co>`. Defaults to `onboarding@resend.dev`, which only delivers to the Resend account owner |
 
 Without `RESEND_API_KEY` the form shows an error that points visitors to the email address. It never shows a false success.

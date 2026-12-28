@@ -4,11 +4,10 @@ import { site } from "@/lib/site";
 
 // Configuration (server-side only, never exposed to the browser):
 //   RESEND_API_KEY      required. Resend API key.
-//   CONTACT_TO_EMAIL    optional. Comma-separated recipients. Defaults to the site owner's inboxes.
+//   CONTACT_TO_EMAIL    optional. Comma-separated recipients. Defaults to the public contact address.
 //   CONTACT_FROM_EMAIL  optional. Sender on a domain verified in Resend, e.g. "hhive <hello@hhive.co>".
 //                       Defaults to Resend's test sender, which only delivers to the Resend account owner.
 
-const DEFAULT_TO = "viralfusion18@gmail.com,hassanazad917@gmail.com";
 const DEFAULT_FROM = "Website inquiries <onboarding@resend.dev>";
 const MIN_FILL_MS = 3000; // humans take longer than this to fill the form
 const RATE_LIMIT = { max: 5, windowMs: 15 * 60 * 1000 };
@@ -96,7 +95,7 @@ export async function POST(req: Request) {
     return fail(503, `The form isn't available right now. Email ${site.email} directly.`);
   }
 
-  const to = (process.env.CONTACT_TO_EMAIL || DEFAULT_TO)
+  const to = (process.env.CONTACT_TO_EMAIL || site.email)
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
