@@ -1,116 +1,135 @@
 "use client";
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Code2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-
-const navLinks = [
-  { label: "About", href: "/#about" },
-  { label: "Projects", href: "/#projects" },
-  { label: "Skills", href: "/#skills" },
-  { label: "Services", href: "/#services" },
-  { label: "Why Me", href: "/#why-me" },
-  { label: "Contact", href: "/#contact" },
-];
+import { usePathname } from "next/navigation";
+import { ChevronDown, Menu, X } from "lucide-react";
+import { services } from "@/data/services";
+import { mainNav, primaryCta } from "@/lib/site";
+import TrackedLink from "@/components/ui/TrackedLink";
+import Logo from "./Logo";
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const servicesRef = useRef<HTMLLIElement>(null);
 
+  // Close menus on navigation.
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handler);
-    return () => window.removeEventListener("scroll", handler);
-  }, []);
+    setMenuOpen(false);
+    setServicesOpen(false);
+  }, [pathname]);
+
+  // Close the services menu on outside click or Escape.
+  useEffect(() => {
+    if (!servicesOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (!servicesRef.current?.contains(e.target as Node)) setServicesOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setServicesOpen(false);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [servicesOpen]);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const linkClass = (active: boolean) =>
+    `rounded-md px-3 py-2 text-[0.95rem] transition-colors ${
+      active ? "text-fg" : "text-mute hover:text-fg"
+    }`;
 
   return (
-    <>
-      <motion.nav
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "bg-[#080c14]/90 backdrop-blur-xl border-b border-white/[0.05] shadow-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center">
-              <Code2 size={16} className="text-white" />
-            </div>
-            <span className="font-display font-bold text-white text-lg tracking-tight">
-              Hassan<span className="text-cyan-400">.</span>
-            </span>
-          </Link>
+    <header className="sticky top-0 z-50 border-b border-line bg-ink/85 backdrop-blur-md">
+      <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-6">
+        <Logo />
 
-          {/* Desktop links */}
-          <ul className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <li key={link.label}>
-                <a
-                  href={link.href}
-                  className="px-4 py-2 text-sm text-slate-400 hover:text-white rounded-lg hover:bg-white/5 transition-all duration-200 font-medium"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          {/* CTA */}
-          <Link
-            href="/#contact"
-            className="hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-sm font-semibold hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-200 hover:-translate-y-0.5"
-          >
-            Hire Me
-          </Link>
-
-          {/* Mobile menu toggle */}
-          <button
-            className="md:hidden text-slate-400 hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </motion.nav>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-16 z-40 bg-[#080c14]/95 backdrop-blur-xl border-b border-white/[0.06] md:hidden"
-          >
-            <div className="max-w-6xl mx-auto px-5 py-4 flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 rounded-xl transition-all font-medium"
-                >
-                  {link.label}
-                </a>
-              ))}
-              <Link
-                href="/#contact"
-                onClick={() => setMenuOpen(false)}
-                className="mt-2 px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold text-center"
+        <ul className="hidden items-center gap-1 md:flex">
+          <li ref={servicesRef} className="relative">
+            <button
+              type="button"
+              aria-expanded={servicesOpen}
+              aria-controls="services-menu"
+              onClick={() => setServicesOpen((o) => !o)}
+              className={`${linkClass(isActive("/services"))} inline-flex items-center gap-1`}
+            >
+              Services
+              <ChevronDown size={15} className={`transition-transform ${servicesOpen ? "rotate-180" : ""}`} />
+            </button>
+            {servicesOpen && (
+              <div
+                id="services-menu"
+                className="absolute left-0 top-full mt-2 w-[22rem] rounded-xl border border-line bg-panel p-2 shadow-2xl shadow-black/40"
               >
-                Hire Me
+                {services.map((s) => (
+                  <Link
+                    key={s.slug}
+                    href={`/services/${s.slug}`}
+                    className="block rounded-lg px-3 py-2.5 hover:bg-raised"
+                  >
+                    <span className="block font-medium text-fg">{s.navLabel}</span>
+                    <span className="mt-0.5 block text-sm leading-snug text-dim">{s.summary}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </li>
+          {mainNav.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={linkClass(isActive(item.href))}
+              >
+                {item.label}
               </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            </li>
+          ))}
+        </ul>
+
+        <TrackedLink
+          href={primaryCta.href}
+          location="navbar"
+          className="btn-primary hidden px-4 py-2 text-sm md:inline-flex"
+        >
+          {primaryCta.label}
+        </TrackedLink>
+
+        <button
+          type="button"
+          className="-mr-2 rounded-md p-2 text-mute hover:text-fg md:hidden"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+        >
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </nav>
+
+      {menuOpen && (
+        <div id="mobile-menu" className="border-t border-line bg-ink md:hidden">
+          <div className="container-page flex flex-col py-4">
+            <p className="px-3 pb-1 pt-2 text-sm text-dim">Services</p>
+            {services.map((s) => (
+              <Link key={s.slug} href={`/services/${s.slug}`} className="rounded-md px-3 py-2.5 text-fg hover:bg-panel">
+                {s.navLabel}
+              </Link>
+            ))}
+            <div className="my-3 h-px bg-line" />
+            {mainNav.map((item) => (
+              <Link key={item.href} href={item.href} className="rounded-md px-3 py-2.5 text-fg hover:bg-panel">
+                {item.label}
+              </Link>
+            ))}
+            <TrackedLink href={primaryCta.href} location="mobile_menu" className="btn-primary mt-4">
+              {primaryCta.label}
+            </TrackedLink>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

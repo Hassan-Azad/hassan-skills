@@ -1,25 +1,25 @@
 import type { MetadataRoute } from "next";
-import { projects, SITE_URL } from "@/data/projects";
+import { projects } from "@/data/projects";
+import { services } from "@/data/services";
+import { SITE_URL } from "@/lib/site";
 
-// Served at /sitemap.xml. New projects in src/data/projects.ts are added automatically.
+// Served at /sitemap.xml. New services and projects are added automatically.
+// Update CONTENT_UPDATED when page copy changes meaningfully.
+const CONTENT_UPDATED = "2026-12-28";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const latestProject = projects.reduce(
-    (latest, p) => (p.updated > latest ? p.updated : latest),
-    "1970-01-01",
-  );
+  const page = (path: string, priority: number, lastModified = CONTENT_UPDATED) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: new Date(lastModified),
+    priority,
+  });
 
   return [
-    {
-      url: SITE_URL,
-      lastModified: new Date(latestProject),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    ...projects.map((p) => ({
-      url: `${SITE_URL}/projects/${p.slug}`,
-      lastModified: new Date(p.updated),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
+    page("", 1),
+    ...services.map((s) => page(`/services/${s.slug}`, s.primary ? 0.9 : 0.7)),
+    page("/work", 0.7),
+    ...projects.map((p) => page(`/work/${p.slug}`, 0.7, p.updated)),
+    page("/about", 0.6),
+    page("/contact", 0.8),
   ];
 }
