@@ -1,12 +1,14 @@
+"use client";
 import type { FlowStep } from "@/data/services";
+import { useInView } from "@/components/motion/Reveal";
 
 // Colour encodes who acts at each step: cyan for the AI, violet for a person.
 const kindStyle: Record<FlowStep["kind"], { dot: string; tag: string; name: string }> = {
-  trigger: { dot: "border-dim bg-ink", tag: "text-dim", name: "Trigger" },
-  agent: { dot: "border-agent bg-agent/20", tag: "text-agent", name: "AI" },
-  tool: { dot: "border-agent bg-ink", tag: "text-agent", name: "Tool" },
-  decision: { dot: "border-fg bg-ink rotate-45 rounded-none", tag: "text-fg", name: "Rule" },
-  human: { dot: "border-human bg-human/25", tag: "text-human", name: "Person" },
+  trigger: { dot: "border-dim bg-panel", tag: "text-dim", name: "Trigger" },
+  agent: { dot: "border-agent bg-agent/25", tag: "text-agent", name: "AI" },
+  tool: { dot: "border-agent bg-panel", tag: "text-agent", name: "Tool" },
+  decision: { dot: "border-fg bg-panel rounded-none", tag: "text-fg", name: "Rule" },
+  human: { dot: "border-human bg-human/30", tag: "text-human", name: "Person" },
   result: { dot: "border-fg bg-fg", tag: "text-fg", name: "Outcome" },
 };
 
@@ -17,26 +19,38 @@ const lgCols: Record<number, string> = {
   6: "lg:grid-cols-6",
 };
 
-/** An ordered workflow: vertical on small screens, horizontal on large ones. */
+/** An ordered workflow that draws itself step by step when it scrolls into view (CSS in globals.css). */
 export default function FlowDiagram({ steps, title }: { steps: FlowStep[]; title: string }) {
+  const ref = useInView<HTMLElement>();
   return (
-    <figure className="grid-paper rounded-xl border border-line bg-panel/60 p-6 sm:p-8">
+    <figure ref={ref} data-flow className="grid-paper card p-6 sm:p-8">
       <figcaption className="mb-6 font-display text-lg font-semibold text-fg">{title}</figcaption>
       <ol className={`relative grid gap-6 lg:gap-4 ${lgCols[steps.length] ?? "lg:grid-cols-6"}`}>
         {steps.map((step, i) => {
           const s = kindStyle[step.kind];
           return (
-            <li key={step.label} className="relative pl-8 lg:pl-0 lg:pt-8">
-              {/* connector */}
+            <li
+              key={step.label}
+              className="flow-step relative pl-8 lg:pl-0 lg:pt-8"
+              style={{ "--i": i } as React.CSSProperties}
+            >
               {i < steps.length - 1 && (
-                <span
-                  aria-hidden
-                  className="absolute left-[7px] top-5 h-[calc(100%+0.5rem)] w-px bg-line lg:left-4 lg:top-[7px] lg:h-px lg:w-[calc(100%+0.25rem)]"
-                />
+                <>
+                  <span
+                    aria-hidden
+                    className="flow-line-y absolute left-[7px] top-5 h-[calc(100%+0.5rem)] w-0.5 bg-gradient-to-b from-agent/60 to-line lg:hidden"
+                  />
+                  <span
+                    aria-hidden
+                    className="flow-line-x absolute left-4 top-[7px] hidden h-0.5 w-[calc(100%+0.25rem)] bg-gradient-to-r from-agent/60 to-line lg:block"
+                  />
+                </>
               )}
               <span
                 aria-hidden
-                className={`absolute left-0 top-1 h-[15px] w-[15px] rounded-full border-2 lg:top-0 ${s.dot}`}
+                className={`flow-dot absolute left-0 top-1 z-10 h-[15px] w-[15px] rounded-full border-2 lg:top-0 ${s.dot} ${
+                  step.kind === "decision" ? "flow-dot-diamond" : ""
+                }`}
               />
               <p className={`font-mono text-xs ${s.tag}`}>
                 {i + 1}. {s.name}

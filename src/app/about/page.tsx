@@ -1,6 +1,7 @@
 import Link from "next/link";
 import CtaBand from "@/components/ui/CtaBand";
 import JsonLd from "@/components/ui/JsonLd";
+import PageHero from "@/components/ui/PageHero";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -35,9 +36,10 @@ export default function AboutPage() {
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "About", path: "/about" }])} />
 
-      <section className="container-page grid gap-12 pb-20 pt-12 md:pt-16 lg:grid-cols-[1.2fr_1fr]">
+      <PageHero>
+      <div className="grid gap-12 pb-4 lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <h1 className="text-4xl font-semibold sm:text-5xl lg:text-[3.6rem]">About</h1>
+          <h1 className="rise text-4xl font-semibold sm:text-5xl lg:text-[3.6rem]">About</h1>
           <p className="mt-6 text-2xl leading-snug text-fg/90">{site.tagline}</p>
           <div className="mt-8 max-w-prose space-y-5 text-mute">
             <p>
@@ -58,7 +60,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <aside className="self-start rounded-xl border border-line bg-panel p-7">
+        <aside className="card rise self-start p-7" style={{ animationDelay: "0.15s" }}>
           <h2 className="text-lg font-semibold">Background</h2>
           <dl className="mt-5 space-y-4 text-sm">
             <div>
@@ -90,9 +92,10 @@ export default function AboutPage() {
             LinkedIn profile
           </a>
         </aside>
-      </section>
+      </div>
+      </PageHero>
 
-      <section className="border-t border-line bg-panel/40">
+      <section className="border-t border-line bg-raised/50">
         <div className="container-page py-20">
           <h2 className="text-3xl font-semibold sm:text-4xl">How I work</h2>
           <div className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2">

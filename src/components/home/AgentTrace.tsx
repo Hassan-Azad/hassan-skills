@@ -37,11 +37,15 @@ const STEP_DELAY = 0.55; // seconds between lines during the reveal
 export default function AgentTrace() {
   const [run, setRun] = useState(0);
 
+  // The "dark" class re-scopes the theme tokens, so this panel stays dark in both themes.
   return (
-    <figure className="relative overflow-hidden rounded-xl border border-line bg-panel shadow-2xl shadow-black/40">
+    <figure className="dark relative overflow-hidden rounded-xl border border-line bg-panel text-fg shadow-lift ring-1 ring-black/5">
       <figcaption className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 sm:px-5">
         <span className="flex items-center gap-2.5 font-mono text-xs text-mute">
-          <span className="h-2 w-2 rounded-full bg-agent" aria-hidden />
+          <span className="relative flex h-2 w-2" aria-hidden>
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-agent opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-agent" />
+          </span>
           lead-qualifier agent run
         </span>
         <span className="rounded-full border border-line px-2.5 py-0.5 text-xs text-dim">Simulated example</span>
@@ -64,6 +68,14 @@ export default function AgentTrace() {
           </li>
         ))}
       </ol>
+
+      {/* Progress bar fills while the run plays. */}
+      <div key={`bar-${run}`} className="h-0.5 bg-line" aria-hidden>
+        <div
+          className="trace-bar h-full origin-left bg-gradient-to-r from-agent via-signal to-human"
+          style={{ animation: `trace-progress ${0.4 + steps.length * STEP_DELAY}s linear both` }}
+        />
+      </div>
 
       <div className="flex items-center justify-between gap-4 border-t border-line px-4 py-3 text-xs text-dim sm:px-5">
         <span className="flex flex-wrap gap-x-4 gap-y-1">

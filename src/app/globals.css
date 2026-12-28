@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Theme tokens as RGB triplets so Tailwind opacity modifiers work (bg-panel/60). */
+:root {
+  --ink: 246 248 252;
+  --panel: 255 255 255;
+  --raised: 237 241 248;
+  --line: 219 225 237;
+  --fg: 11 20 48;
+  --mute: 68 81 110;
+  --dim: 108 120 147;
+  --signal: 37 99 235;
+  --signal-hover: 29 78 216;
+  --agent: 8 145 178;
+  --human: 115 84 220;
+  --danger: 200 40 40;
+  --shadow: 15 30 70;
+  color-scheme: light;
+}
+
+.dark {
+  --ink: 10 16 32;
+  --panel: 16 24 43;
+  --raised: 22 32 58;
+  --line: 30 41 66;
+  --fg: 230 235 245;
+  --mute: 163 174 196;
+  --dim: 111 124 150;
+  --signal: 79 140 255;
+  --signal-hover: 107 159 255;
+  --agent: 52 211 232;
+  --human: 160 140 247;
+  --danger: 252 140 140;
+  --shadow: 0 0 0;
+  color-scheme: dark;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -12,6 +47,7 @@
     @apply bg-ink text-fg font-body antialiased;
     font-size: 1.0625rem;
     line-height: 1.6;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   h1,
@@ -27,11 +63,11 @@
   }
 
   ::selection {
-    background: rgba(79, 140, 255, 0.35);
+    background: rgb(var(--signal) / 0.25);
   }
 
   :focus-visible {
-    outline: 2px solid #4f8cff;
+    outline: 2px solid rgb(var(--signal));
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -43,27 +79,109 @@
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-[0.95rem] font-semibold transition-colors duration-150;
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-lg px-5 py-3 text-[0.95rem] font-semibold transition-all duration-200;
   }
 
   .btn-primary {
-    @apply btn bg-signal text-white hover:bg-signal-hover;
+    @apply btn bg-signal text-white shadow-card hover:-translate-y-0.5 hover:bg-signal-hover hover:shadow-lift;
+  }
+
+  /* Light sweep across primary buttons on hover. */
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.6s ease;
+  }
+  .btn-primary:hover::after {
+    transform: translateX(120%);
   }
 
   .btn-secondary {
-    @apply btn border border-line text-fg hover:border-mute/60 hover:bg-white/[0.03];
+    @apply btn border border-line bg-panel text-fg hover:-translate-y-0.5 hover:border-dim/60 hover:shadow-card;
   }
 
   .link {
     @apply text-signal underline decoration-signal/40 underline-offset-4 hover:decoration-signal;
   }
 
-  /* Faint engineering grid used behind diagrams. */
+  .card {
+    @apply rounded-xl border border-line bg-panel shadow-card;
+  }
+
+  /* Faint engineering grid used behind diagrams and the hero. */
   .grid-paper {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-image: linear-gradient(rgb(var(--fg) / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--fg) / 0.045) 1px, transparent 1px);
     background-size: 28px 28px;
   }
+}
+
+/* Scroll reveals. Hidden only when JavaScript is running (html.js) and the element
+   hasn't been seen yet, so content is never lost without JS. */
+.js [data-reveal]:not([data-in]),
+.js [data-reveal-group]:not([data-in]) > [data-reveal-item] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+[data-reveal],
+[data-reveal-item] {
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s, box-shadow 0.3s;
+}
+[data-reveal-group] > [data-reveal-item] {
+  --i: 12;
+  transition-delay: calc(var(--i) * var(--stagger, 0.08s)), calc(var(--i) * var(--stagger, 0.08s)), 0s, 0s;
+}
+[data-reveal-group][data-in] > [data-reveal-item]:hover {
+  transition-delay: 0s;
+}
+[data-reveal-group] > [data-reveal-item]:nth-child(1) { --i: 0; }
+[data-reveal-group] > [data-reveal-item]:nth-child(2) { --i: 1; }
+[data-reveal-group] > [data-reveal-item]:nth-child(3) { --i: 2; }
+[data-reveal-group] > [data-reveal-item]:nth-child(4) { --i: 3; }
+[data-reveal-group] > [data-reveal-item]:nth-child(5) { --i: 4; }
+[data-reveal-group] > [data-reveal-item]:nth-child(6) { --i: 5; }
+[data-reveal-group] > [data-reveal-item]:nth-child(7) { --i: 6; }
+[data-reveal-group] > [data-reveal-item]:nth-child(8) { --i: 7; }
+[data-reveal-group] > [data-reveal-item]:nth-child(9) { --i: 8; }
+[data-reveal-group] > [data-reveal-item]:nth-child(10) { --i: 9; }
+[data-reveal-group] > [data-reveal-item]:nth-child(11) { --i: 10; }
+[data-reveal-group] > [data-reveal-item]:nth-child(12) { --i: 11; }
+
+/* Flow diagram draws itself step by step. */
+.flow-step {
+  --d: calc(var(--i, 0) * 0.18s);
+  transition: opacity 0.45s ease var(--d), transform 0.45s ease var(--d);
+}
+.flow-dot {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d);
+}
+.flow-dot-diamond {
+  transform: rotate(45deg);
+}
+.flow-line-x {
+  transform-origin: left;
+  transition: transform 0.4s ease calc(var(--d) + 0.2s);
+}
+.flow-line-y {
+  transform-origin: top;
+  transition: transform 0.4s ease calc(var(--d) + 0.2s);
+}
+.js [data-flow]:not([data-in]) .flow-step {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.js [data-flow]:not([data-in]) .flow-dot {
+  transform: scale(0);
+}
+.js [data-flow]:not([data-in]) .flow-line-x {
+  transform: scaleX(0);
+}
+.js [data-flow]:not([data-in]) .flow-line-y {
+  transform: scaleY(0);
 }
 
 /* Agent trace: lines appear one after another, once, on page load. */
@@ -77,23 +195,135 @@
     transform: none;
   }
 }
-
 .trace-line {
   animation: trace-in 0.35s ease-out both;
+}
+@keyframes trace-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Hero entrance: pure CSS so text is visible without waiting for JavaScript. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Slow-drifting colour fields behind the hero. */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(4%, -6%) scale(1.08);
+  }
+}
+.aurora {
+  animation: drift 18s ease-in-out infinite;
+}
+.aurora-slow {
+  animation: drift 26s ease-in-out infinite reverse;
+}
+
+/* Data packet travelling along a connector. */
+@keyframes packet-x {
+  from {
+    left: 0%;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
+    opacity: 0;
+  }
+}
+@keyframes packet-y {
+  from {
+    top: 0%;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+.packet-x {
+  animation: packet-x 2.4s linear infinite;
+}
+.packet-y {
+  animation: packet-y 2.4s linear infinite;
+}
+
+/* Infinite technology strip. Content is duplicated, so -50% loops seamlessly. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .trace-line {
+  .trace-line,
+  .rise,
+  .aurora,
+  .aurora-slow,
+  .packet-x,
+  .packet-y,
+  .marquee {
     animation: none;
+  }
+  .packet-x,
+  .packet-y {
+    display: none;
+  }
+  .trace-bar {
+    animation: none !important;
+  }
+  .js [data-reveal]:not([data-in]),
+  .js [data-reveal-group]:not([data-in]) > [data-reveal-item],
+  .js [data-flow]:not([data-in]) .flow-step,
+  .js [data-flow]:not([data-in]) .flow-dot,
+  .js [data-flow]:not([data-in]) .flow-line-x,
+  .js [data-flow]:not([data-in]) .flow-line-y {
+    opacity: 1;
+    transform: none;
+  }
+  .js [data-flow]:not([data-in]) .flow-dot-diamond {
+    transform: rotate(45deg);
   }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

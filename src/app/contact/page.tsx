@@ -1,5 +1,6 @@
 import ContactForm from "@/components/contact/ContactForm";
 import JsonLd from "@/components/ui/JsonLd";
+import PageHero from "@/components/ui/PageHero";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -20,9 +21,10 @@ export default function ContactPage() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }])} />
-      <section className="container-page grid gap-12 pb-24 pt-12 md:pt-16 lg:grid-cols-[1fr_1.5fr]">
+      <PageHero>
+      <div className="grid gap-12 pb-8 lg:grid-cols-[1fr_1.5fr]">
         <div>
-          <h1 className="text-4xl font-semibold sm:text-5xl">Discuss your AI automation project</h1>
+          <h1 className="rise text-4xl font-semibold sm:text-5xl">Discuss your AI automation project</h1>
           <p className="mt-5 text-lg text-mute">
             Share a few details about what you&apos;d like to automate. The more specific you are, the more useful my
             reply will be.
@@ -32,7 +34,7 @@ export default function ContactPage() {
           <ol className="mt-4 space-y-4">
             {next.map((step, i) => (
               <li key={step} className="flex gap-4 text-mute">
-                <span className="grid h-7 w-7 flex-none place-items-center rounded-full border border-line font-mono text-xs text-fg">
+                <span className="grid h-7 w-7 flex-none place-items-center rounded-full border border-line bg-panel font-mono text-xs text-signal shadow-card">
                   {i + 1}
                 </span>
                 {step}
@@ -48,8 +50,11 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <ContactForm />
-      </section>
+        <div className="rise" style={{ animationDelay: "0.15s" }}>
+          <ContactForm />
+        </div>
+      </div>
+      </PageHero>
     </>
   );
 }

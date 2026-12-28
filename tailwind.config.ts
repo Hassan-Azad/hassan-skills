@@ -1,10 +1,14 @@
 import type { Config } from "tailwindcss";
 
-// Colour carries meaning on this site:
+// Colours are CSS variables (see globals.css) so one set of classes serves both themes.
+// Meaning stays the same in light and dark:
 //   agent (cyan)  = an AI step       human (violet) = a person approves
-//   signal (blue) = actions/links    everything else stays neutral navy.
+//   signal (blue) = actions/links    everything else is neutral.
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
+  darkMode: "class",
   theme: {
     extend: {
       fontFamily: {
@@ -13,19 +17,24 @@ const config: Config = {
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       colors: {
-        ink: "#0A1020",
-        panel: "#10182B",
-        raised: "#16203A",
-        line: "#1E2942",
-        fg: "#E6EBF5",
-        mute: "#A3AEC4",
-        dim: "#6F7C96",
-        signal: { DEFAULT: "#4F8CFF", hover: "#6B9FFF" },
-        agent: "#34D3E8",
-        human: "#A08CF7",
+        ink: token("ink"),
+        panel: token("panel"),
+        raised: token("raised"),
+        line: token("line"),
+        fg: token("fg"),
+        mute: token("mute"),
+        dim: token("dim"),
+        signal: { DEFAULT: token("signal"), hover: token("signal-hover") },
+        agent: token("agent"),
+        human: token("human"),
+        danger: token("danger"),
       },
       maxWidth: {
         prose: "68ch",
+      },
+      boxShadow: {
+        card: "0 1px 2px rgb(var(--shadow) / 0.06), 0 8px 24px -8px rgb(var(--shadow) / 0.12)",
+        lift: "0 2px 4px rgb(var(--shadow) / 0.06), 0 18px 40px -12px rgb(var(--shadow) / 0.22)",
       },
     },
   },
