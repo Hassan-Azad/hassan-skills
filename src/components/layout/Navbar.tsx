@@ -2,17 +2,27 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { services } from "@/data/services";
 import { mainNav, primaryCta } from "@/lib/site";
 import TrackedLink from "@/components/ui/TrackedLink";
 import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const servicesRef = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Close menus on navigation.
   useEffect(() => {
@@ -42,7 +52,11 @@ export default function Navbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-ink/85 backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-50 border-b backdrop-blur-md transition-all duration-300 ${
+        scrolled ? "border-line bg-ink/80 shadow-card" : "border-transparent bg-ink/40"
+      }`}
+    >
       <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-6">
         <Logo />
 
@@ -58,10 +72,15 @@ export default function Navbar() {
               Services
               <ChevronDown size={15} className={`transition-transform ${servicesOpen ? "rotate-180" : ""}`} />
             </button>
+            <AnimatePresence>
             {servicesOpen && (
-              <div
+              <motion.div
                 id="services-menu"
-                className="absolute left-0 top-full mt-2 w-[22rem] rounded-xl border border-line bg-panel p-2 shadow-2xl shadow-black/40"
+                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                transition={{ duration: 0.18 }}
+                className="absolute left-0 top-full mt-2 w-[22rem] origin-top-left rounded-xl border border-line bg-panel p-2 shadow-lift"
               >
                 {services.map((s) => (
                   <Link
@@ -73,8 +92,9 @@ export default function Navbar() {
                     <span className="mt-0.5 block text-sm leading-snug text-dim">{s.summary}</span>
                   </Link>
                 ))}
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
           </li>
           {mainNav.map((item) => (
             <li key={item.href}>
@@ -89,14 +109,15 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <TrackedLink
-          href={primaryCta.href}
-          location="navbar"
-          className="btn-primary hidden px-4 py-2 text-sm md:inline-flex"
-        >
-          {primaryCta.label}
-        </TrackedLink>
+        <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle />
+          <TrackedLink href={primaryCta.href} location="navbar" className="btn-primary px-4 py-2 text-sm">
+            {primaryCta.label}
+          </TrackedLink>
+        </div>
 
+        <div className="flex items-center gap-2 md:hidden">
+        <ThemeToggle />
         <button
           type="button"
           className="-mr-2 rounded-md p-2 text-mute hover:text-fg md:hidden"
@@ -107,10 +128,19 @@ export default function Navbar() {
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
+        </div>
       </nav>
 
+      <AnimatePresence>
       {menuOpen && (
-        <div id="mobile-menu" className="border-t border-line bg-ink md:hidden">
+        <motion.div
+          id="mobile-menu"
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          className="overflow-hidden border-t border-line bg-ink md:hidden"
+        >
           <div className="container-page flex flex-col py-4">
             <p className="px-3 pb-1 pt-2 text-sm text-dim">Services</p>
             {services.map((s) => (
@@ -128,8 +158,9 @@ export default function Navbar() {
               {primaryCta.label}
             </TrackedLink>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </header>
   );
 }

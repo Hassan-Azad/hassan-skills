@@ -27,7 +27,7 @@ const empty: Inquiry = {
 };
 
 const inputClass =
-  "w-full rounded-lg border border-line bg-ink px-3.5 py-3 text-fg placeholder:text-dim focus:border-signal focus:outline-none focus:ring-1 focus:ring-signal aria-[invalid=true]:border-red-400";
+  "w-full rounded-lg border border-line bg-ink px-3.5 py-3 text-fg placeholder:text-dim focus:border-signal focus:outline-none focus:ring-1 focus:ring-signal aria-[invalid=true]:border-danger";
 
 function Field({
   id,
@@ -57,7 +57,7 @@ function Field({
       )}
       {children}
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-red-300">
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
           {error}
         </p>
       )}
@@ -149,7 +149,7 @@ export default function ContactForm() {
         ref={successRef}
         tabIndex={-1}
         role="status"
-        className="rounded-xl border border-line bg-panel p-8 focus:outline-none"
+        className="card p-8 focus:outline-none"
       >
         <CheckCircle2 className="text-agent" size={32} aria-hidden />
         <h2 className="mt-4 text-2xl font-semibold">Inquiry sent</h2>
@@ -165,9 +165,9 @@ export default function ContactForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-6 rounded-xl border border-line bg-panel p-6 sm:p-8">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="card space-y-6 p-6 sm:p-8">
       {status === "error" && message && (
-        <div role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+        <div role="alert" className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
           {message}
         </div>
       )}

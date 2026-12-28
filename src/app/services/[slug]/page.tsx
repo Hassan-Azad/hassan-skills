@@ -6,6 +6,8 @@ import FaqList from "@/components/ui/FaqList";
 import FlowDiagram from "@/components/ui/FlowDiagram";
 import JsonLd from "@/components/ui/JsonLd";
 import TrackedLink from "@/components/ui/TrackedLink";
+import PageHero from "@/components/ui/PageHero";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { getService, services } from "@/data/services";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, personId } from "@/lib/seo";
 import { SITE_URL, primaryCta } from "@/lib/site";
@@ -58,15 +60,15 @@ export default async function ServicePage({ params }: Props) {
       />
 
       {/* Intro */}
-      <section className="container-page pb-16 pt-12 md:pt-16">
+      <PageHero>
         <nav aria-label="Breadcrumb" className="text-sm text-dim">
           <Link href="/" className="hover:text-fg">Home</Link>
           <span aria-hidden className="mx-2">/</span>
           <span aria-current="page" className="text-mute">{service.navLabel}</span>
         </nav>
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-          <h1 className="text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-[3.6rem]">{service.title}</h1>
-          <div className="space-y-4 text-lg text-mute">
+          <h1 className="rise text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-[3.6rem]">{service.title}</h1>
+          <div className="rise space-y-4 text-lg text-mute" style={{ animationDelay: "0.15s" }}>
             {service.intro.map((p) => (
               <p key={p.slice(0, 24)}>{p}</p>
             ))}
@@ -77,7 +79,7 @@ export default async function ServicePage({ params }: Props) {
             </div>
           </div>
         </div>
-      </section>
+      </PageHero>
 
       {/* Flow */}
       <section className="container-page pb-20">
@@ -85,37 +87,45 @@ export default async function ServicePage({ params }: Props) {
       </section>
 
       {/* Capabilities */}
-      <section className="border-t border-line bg-panel/40">
+      <section className="border-t border-line bg-raised/50">
         <div className="container-page py-20">
-          <h2 className="text-3xl font-semibold sm:text-4xl">What I build</h2>
-          <div className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          <Reveal>
+            <h2 className="text-3xl font-semibold sm:text-4xl">What I build</h2>
+          </Reveal>
+          <RevealGroup className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" stagger={0.06}>
             {service.capabilities.map((c) => (
-              <div key={c.title}>
+              <RevealItem
+                key={c.title}
+                className="card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-signal/40 hover:shadow-lift"
+              >
+                <span aria-hidden className="mb-4 block h-1 w-8 rounded-full bg-gradient-to-r from-signal to-agent" />
                 <h3 className="text-lg font-semibold">{c.title}</h3>
                 <p className="mt-2 text-mute">{c.body}</p>
-              </div>
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
       {/* Use cases */}
       <section className="container-page py-20">
-        <h2 className="text-3xl font-semibold sm:text-4xl">Where it&apos;s used</h2>
-        <div className="mt-10 grid gap-x-12 gap-y-9 md:grid-cols-2">
+        <Reveal>
+          <h2 className="text-3xl font-semibold sm:text-4xl">Where it&apos;s used</h2>
+        </Reveal>
+        <RevealGroup className="mt-10 grid gap-x-12 gap-y-9 md:grid-cols-2">
           {service.useCases.map((u) => (
-            <div key={u.title} className="border-l-2 border-agent/60 pl-5">
+            <RevealItem key={u.title} className="border-l-2 border-agent/60 pl-5">
               <h3 className="text-lg font-semibold">{u.title}</h3>
               <p className="mt-2 text-mute">{u.body}</p>
-            </div>
+            </RevealItem>
           ))}
-        </div>
+        </RevealGroup>
       </section>
 
       {/* Oversight + deliverables */}
       <section className="border-t border-line">
         <div className="container-page grid gap-12 py-20 lg:grid-cols-2">
-          <div className="rounded-xl border border-human/40 bg-human/[0.05] p-7">
+          <Reveal className="rounded-xl border border-human/40 bg-human/[0.06] p-7 shadow-card">
             <h2 className="text-2xl font-semibold">Human oversight and safety</h2>
             <ul className="mt-5 space-y-3">
               {service.oversight.map((o) => (
@@ -125,8 +135,8 @@ export default async function ServicePage({ params }: Props) {
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="p-7 lg:p-0 lg:pt-7">
+          </Reveal>
+          <Reveal delay={0.1} className="p-7 lg:p-0 lg:pt-7">
             <h2 className="text-2xl font-semibold">What you receive</h2>
             <ul className="mt-5 space-y-3">
               {service.deliverables.map((d) => (
@@ -136,12 +146,12 @@ export default async function ServicePage({ params }: Props) {
                 </li>
               ))}
             </ul>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="border-t border-line bg-panel/40">
+      <section className="border-t border-line bg-raised/50">
         <div className="container-page grid gap-10 py-20 lg:grid-cols-[1fr_2fr]">
           <h2 className="text-3xl font-semibold sm:text-4xl">Common questions</h2>
           <FaqList faqs={service.faqs} />
@@ -154,7 +164,7 @@ export default async function ServicePage({ params }: Props) {
         <ul className="mt-5 grid gap-4 sm:grid-cols-3">
           {others.map((s) => (
             <li key={s.slug}>
-              <Link href={`/services/${s.slug}`} className="group block rounded-lg border border-line p-5 hover:border-mute/50">
+              <Link href={`/services/${s.slug}`} className="card group block h-full p-5 transition-all duration-300 hover:-translate-y-1 hover:border-signal/40 hover:shadow-lift">
                 <span className="font-display font-semibold text-fg group-hover:text-signal">{s.navLabel}</span>
                 <span className="mt-1 block text-sm text-mute">{s.summary}</span>
               </Link>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import CtaBand from "@/components/ui/CtaBand";
 import FlowDiagram from "@/components/ui/FlowDiagram";
 import JsonLd from "@/components/ui/JsonLd";
+import PageHero from "@/components/ui/PageHero";
 import { getProject, projects } from "@/data/projects";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
@@ -50,7 +51,8 @@ export default async function CaseStudyPage({ params }: Props) {
       />
 
       <article>
-        <header className="container-page pb-12 pt-12 md:pt-16">
+        <PageHero>
+        <header>
           <nav aria-label="Breadcrumb" className="text-sm text-dim">
             <Link href="/" className="hover:text-fg">Home</Link>
             <span aria-hidden className="mx-2">/</span>
@@ -59,7 +61,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <span aria-current="page" className="text-mute">{project.title}</span>
           </nav>
           <p className="mt-8 text-sm text-agent">{project.kind}</p>
-          <h1 className="mt-2 text-4xl font-semibold sm:text-5xl lg:text-[3.6rem]">{project.title}</h1>
+          <h1 className="rise mt-2 text-4xl font-semibold sm:text-5xl lg:text-[3.6rem]">{project.title}</h1>
           <p className="mt-4 max-w-3xl text-xl text-fg/90 sm:text-2xl">{project.tagline}</p>
           <div className="mt-8">
             <a href={project.href} target="_blank" rel="noopener" className="btn-primary">
@@ -67,9 +69,10 @@ export default async function CaseStudyPage({ params }: Props) {
             </a>
           </div>
         </header>
+        </PageHero>
 
         <div className="container-page">
-          <div className="overflow-hidden rounded-xl border border-line bg-panel">
+          <div className="card overflow-hidden">
             <Image src={project.image} alt={project.imageAlt} sizes="(min-width: 1152px) 1088px, 100vw" className="h-auto w-full" priority />
           </div>
         </div>
@@ -90,7 +93,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <FlowDiagram steps={project.flow} title="How it works" />
         </section>
 
-        <div className="border-t border-line bg-panel/40">
+        <div className="border-t border-line bg-raised/50">
           <div className="container-page grid gap-12 py-20 lg:grid-cols-2">
             <section>
               <h2 className="text-2xl font-semibold">What was built</h2>
